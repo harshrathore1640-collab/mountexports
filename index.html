@@ -1360,6 +1360,22 @@ body {font-size:15px;line-height:1.7;letter-spacing:.005em;}
 @media(min-width:1000px){.products-section.royal-products>.container,.featured-section.royal-featured>.container{width:min(1190px,78%)}}
 @media(max-width:700px){.products-section.royal-products::before,.products-section.royal-products::after,.featured-section.royal-featured::before,.featured-section.royal-featured::after{width:clamp(28px,9vw,65px);opacity:.82}.products-section.royal-products>.container,.featured-section.royal-featured>.container{width:88%}}
 
+
+/* AVAILABLE BLOCKS */
+.blocks-section { background: var(--bg-light); }
+.blocks-carousel { max-width: 850px; margin: auto; position: relative; }
+.blocks-window { overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+.blocks-track { display: flex; transition: transform .55s ease; }
+.blocks-slide { flex: 0 0 100%; min-width: 0; margin: 0; }
+.blocks-slide img { width: 100%; height: clamp(220px, 48vw, 480px); object-fit: contain; background: #f5efea; }
+.blocks-slide figcaption { text-align: center; padding: 14px 8px; color: var(--brown); font: 600 15px var(--sans); }
+.blocks-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 16px; flex-wrap: wrap; }
+.blocks-controls button { cursor: pointer; color: var(--brown); background: #fff; border: 1px solid var(--gold-light); padding: 7px 14px; border-radius: 4px; }
+.blocks-controls button:hover { background: var(--brown); color: #fff; }
+.blocks-dots { display: flex; gap: 9px; }
+.blocks-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; }
+.blocks-dots button[aria-current="true"] { background: var(--gold); }
+
 </style>
 </head>
 
@@ -1560,6 +1576,29 @@ body {font-size:15px;line-height:1.7;letter-spacing:.005em;}
 
 
 <!-- STONE IN YOUR SPACES -->
+
+
+<!-- AVAILABLE BLOCKS -->
+<section class="royal-ornament-section royal-featured section blocks-section" id="available-blocks">
+  <div class="container">
+    <div class="section-heading"><h2>Available Blocks</h2></div>
+    <div class="blocks-carousel" role="region" aria-label="Available blocks image slider">
+      <div class="blocks-window"><div class="blocks-track">
+        <figure class="blocks-slide"><img src="A1.jpeg" alt="Natural stone block 1"><figcaption>Natural Stone Block 01</figcaption></figure>
+        <figure class="blocks-slide"><img src="A2.jpeg" alt="Natural stone block 2"><figcaption>Natural Stone Block 02</figcaption></figure>
+        <figure class="blocks-slide"><img src="A3.jpeg" alt="Natural stone block 3"><figcaption>Natural Stone Block 03</figcaption></figure>
+        <figure class="blocks-slide"><img src="A4.jpeg" alt="Natural stone block 4"><figcaption>Natural Stone Block 04</figcaption></figure>
+        <figure class="blocks-slide"><img src="A5.jpeg" alt="Natural stone block 5"><figcaption>Natural Stone Block 05</figcaption></figure>
+      </div></div>
+      <div class="blocks-controls">
+        <button type="button" data-block-prev aria-label="Previous block">&#10094;</button>
+        <div class="blocks-dots"><button type="button" data-block-index="0" aria-label="Show block 1" aria-current="true"></button><button type="button" data-block-index="1" aria-label="Show block 2" aria-current="false"></button><button type="button" data-block-index="2" aria-label="Show block 3" aria-current="false"></button><button type="button" data-block-index="3" aria-label="Show block 4" aria-current="false"></button><button type="button" data-block-index="4" aria-label="Show block 5" aria-current="false"></button></div>
+        <button type="button" data-block-next aria-label="Next block">&#10095;</button>
+        <button type="button" data-block-play>Pause</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="royal-ornament-section royal-spaces section projects-section spaces-section" id="spaces">
   <div class="container">
@@ -2132,6 +2171,36 @@ document.querySelectorAll(".reveal").forEach(element => {
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
+</script>
+
+
+<script>
+(() => {
+  const root = document.querySelector('#available-blocks');
+  const track = root.querySelector('.blocks-track');
+  const slides = [...root.querySelectorAll('.blocks-slide')];
+  const dots = [...root.querySelectorAll('[data-block-index]')];
+  const play = root.querySelector('[data-block-play]');
+  let index = 0, timer;
+  let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n) {
+    index = (n + slides.length) % slides.length;
+    track.style.transform = `translateX(-${index * 100}%)`;
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+    slides.forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== index)));
+  }
+  function restart() {
+    clearInterval(timer);
+    play.textContent = playing ? 'Pause' : 'Play';
+    if (playing) timer = setInterval(() => show(index + 1), 4000);
+  }
+  function move(n) { show(n); restart(); }
+  root.querySelector('[data-block-prev]').addEventListener('click', () => move(index - 1));
+  root.querySelector('[data-block-next]').addEventListener('click', () => move(index + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => move(i)));
+  play.addEventListener('click', () => { playing = !playing; restart(); });
+  show(0); restart();
+})();
 </script>
 
 </body>
