@@ -1366,9 +1366,16 @@ body {font-size:15px;line-height:1.7;letter-spacing:.005em;}
 .blocks-carousel { max-width: 850px; margin: auto; position: relative; }
 .blocks-window { overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
 .blocks-track { display: flex; transition: transform .55s ease; }
-.blocks-slide { flex: 0 0 100%; min-width: 0; margin: 0; }
-.blocks-slide img { width: 100%; height: clamp(220px, 48vw, 480px); object-fit: contain; background: #f5efea; }
-.blocks-slide video, .blocks-empty { display: block; width: 100%; height: clamp(220px, 48vw, 480px); background: #f5efea; }\n.blocks-slide video { object-fit: contain; }\n.blocks-slide figcaption { text-align: center; padding: 14px 8px; color: var(--brown); font: 600 15px var(--sans); }
+.blocks-slide { flex: 0 0 100%; width: 100%; min-width: 0; margin: 0; box-sizing: border-box; }
+#available-blocks .blocks-media { position: relative; width: 100%; height: clamp(220px, 48vw, 480px); background: #f5efea; overflow: hidden; }
+#available-blocks .blocks-media video { display: block; position: static; width: 100%; height: 100%; object-fit: contain; margin: 0; }
+#available-blocks .blocks-empty { display: block; width: 100%; height: clamp(220px, 48vw, 480px); background: #f5efea; }
+#available-blocks .blocks-slide figcaption { display: block; width: 100%; box-sizing: border-box; text-align: center !important; margin: 0; padding: 18px 12px; color: var(--brown, #503525); font-family: var(--sans, Arial, sans-serif); font-size: clamp(20px, 3vw, 28px); font-weight: 800; line-height: 1.3; }
+#available-blocks .blocks-play { position: absolute; top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); display: grid; place-items: center; width: 68px; height: 68px; margin: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: rgba(30,20,15,.75); color: #fff; cursor: pointer; z-index: 2; }
+#available-blocks .blocks-play svg { width: 28px; height: 28px; fill: currentColor; pointer-events: none; }
+#available-blocks .blocks-media.is-playing .blocks-play { opacity: 0; }
+#available-blocks .blocks-media.is-playing:hover .blocks-play, #available-blocks .blocks-play:focus-visible { opacity: 1; }
+@media (hover: none) { #available-blocks .blocks-media.is-playing .blocks-play { opacity: .65; } }
 .blocks-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 16px; flex-wrap: wrap; }
 .blocks-controls button { cursor: pointer; color: var(--brown); background: #fff; border: 1px solid var(--gold-light); padding: 7px 14px; border-radius: 4px; }
 .blocks-controls button:hover { background: var(--brown); color: #fff; }
@@ -1584,8 +1591,8 @@ body {font-size:15px;line-height:1.7;letter-spacing:.005em;}
     <div class="section-heading"><h2>Available Blocks</h2></div>
     <div class="blocks-carousel" role="region" aria-label="Available blocks video slider">
       <div class="blocks-window"><div class="blocks-track">
-        <figure class="blocks-slide"><video src="A1.mp4" controls playsinline preload="metadata" aria-label="Natural stone block video 1"></video><figcaption>Titanium Gold Blocks</figcaption></figure>
-        <figure class="blocks-slide"><video src="A2.mp4" controls playsinline preload="metadata" aria-label="Natural stone block video 2"></video><figcaption>Titanium Gold Blocks</figcaption></figure>
+        <figure class="blocks-slide"><div class="blocks-media"><video src="A1.mp4#t=0.1" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Titanium Gold Blocks video 1"></video><button type="button" class="blocks-play" aria-label="Play video 1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div><figcaption>Titanium Gold Blocks</figcaption></figure>
+        <figure class="blocks-slide"><div class="blocks-media"><video src="A2.mp4#t=0.1" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Titanium Gold Blocks video 2"></video><button type="button" class="blocks-play" aria-label="Play video 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div><figcaption>Titanium Gold Blocks</figcaption></figure>
         <figure class="blocks-slide"><div class="blocks-empty" role="img" aria-label="Natural stone block 3 — content not yet available"></div><figcaption>Natural Stone Block 03</figcaption></figure>
         <figure class="blocks-slide"><div class="blocks-empty" role="img" aria-label="Natural stone block 4 — content not yet available"></div><figcaption>Natural Stone Block 04</figcaption></figure>
         <figure class="blocks-slide"><div class="blocks-empty" role="img" aria-label="Natural stone block 5 — content not yet available"></div><figcaption>Natural Stone Block 05</figcaption></figure>
@@ -2181,12 +2188,40 @@ document.getElementById("year").textContent =
   const slides = [...root.querySelectorAll('.blocks-slide')];
   const dots = [...root.querySelectorAll('[data-block-index]')];
   let index = 0;
+  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>';
+  slides.forEach((slide, i) => {
+    const video = slide.querySelector('video');
+    const button = slide.querySelector('.blocks-play');
+    if (!video || !button) return;
+    const media = button.parentElement;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.addEventListener('volumechange', () => { if (!video.muted) video.muted = true; });
+    const sync = () => {
+      const playing = !video.paused && !video.ended;
+      media.classList.toggle('is-playing', playing);
+      button.innerHTML = playing ? pauseIcon : playIcon;
+      button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' video ' + (i + 1));
+    };
+    ['play', 'pause', 'ended', 'error'].forEach(event => video.addEventListener(event, sync));
+    const toggle = async () => {
+      if (i !== index) return;
+      if (!video.paused) { video.pause(); return; }
+      video.muted = true;
+      try { await video.play(); if (i !== index) video.pause(); } catch (error) { sync(); }
+    };
+    button.addEventListener('click', toggle);
+    video.addEventListener('click', toggle);
+    sync();
+  });
   function show(n) {
     index = (n + slides.length) % slides.length;
     track.style.transform = `translateX(-${index * 100}%)`;
     dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
     slides.forEach((slide, i) => {
       slide.setAttribute('aria-hidden', String(i !== index));
+      slide.inert = i !== index;
       if (i !== index) slide.querySelector('video')?.pause();
     });
   }
